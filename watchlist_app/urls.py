@@ -2,6 +2,20 @@ from django.urls import path, include
 from watchlist_app.views import movie_list, movie_details
 
 
+# In API-speak, each URL here is an *endpoint*: an address a client can send
+# requests to. Add the 'movie/' prefix from watchmate/urls.py and you get:
+#   /movie/list/  -> all movies   (a "list" or "collection" endpoint)
+#   /movie/<pk>   -> one movie    (a "detail" or "instance" endpoint)
+# This list + detail pair is the standard REST layout, and you'll see it in
+# pretty much every DRF project.
+#
+# DRF preview: even with DRF these stay plain Django path() entries. Later on
+# you can swap them for a DRF *Router*, which generates both the list and
+# detail URLs from a single ViewSet class.
+#
+# Fun fact: the names 'movie-list' and 'movie-detail' already follow the
+# pattern DRF routers use ('<basename>-list', '<basename>-detail'), so they'll
+# fit right in when you get there.
 urlpatterns = [
     path('list/', movie_list, name='movie-list'),
     path('<int:pk>', movie_details, name='movie-detail'),
