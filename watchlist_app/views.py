@@ -5,8 +5,6 @@ from django.http import JsonResponse
 
 
 # Function based view
-
-
 def movie_list(request):
     # % We are going to convert query set to a python dictionary with values(), then converting it to JSON with JsonResponse
     # Extract query set
@@ -27,7 +25,7 @@ def movie_list(request):
 
 
 def movie_details(request, pk):
-
+    # pk is primary key, generally the id that's auto-created by Django
     movie = Movie.objects.get(pk=pk)
 
     data = {
