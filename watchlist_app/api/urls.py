@@ -1,5 +1,6 @@
+# > IF THE APP ONLY DOES BACKEND WORK, WE ONLY NEED URLS AND VIEWS FILES IN THE API FOLDER
 from django.urls import path, include
-from watchlist_app.views import movie_list, movie_details
+from watchlist_app.api.views import movie_list, movie_details
 
 
 # In API-speak, each URL here is an *endpoint*: an address a client can send

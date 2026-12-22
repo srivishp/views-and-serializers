@@ -1,0 +1,2 @@
+First we will be doing function based views with serializers and modelserializers.
+Then we will do class based views with serializers and modelserializers.
