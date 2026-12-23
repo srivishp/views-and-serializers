@@ -28,8 +28,28 @@ def movie_list(request):
             return Response(serializer.errors)
 
 
-@api_view()
+@api_view(['GET', 'PUT', 'DELETE'])
 def movie_details(request, pk):
-    movie = Movie.objects.get(pk=pk)
-    serializer = MovieSerializer(movie)
-    return Response(serializer.data)
+    if request.method == "GET":
+        movie = Movie.objects.get(pk=pk)
+        serializer = MovieSerializer(movie)
+        return Response(serializer.data)
+
+    # PUT updates all fields, PATCH can update just one or two
+    if request.method == "PUT":
+        # ? We need to mention which element we are updating so below line is required
+        movie = Movie.objects.get(pk=pk)
+        # Passing the existing movie as well as the new data makes save() call update() instead of create()
+        serializer = MovieSerializer(movie, data=request.data)
+        if serializer.is_valid():
+            # The line below runs the update() function in serializers.py
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors)
+
+    # Deletion is permanent, so we must be careful
+    if request.method == "DELETE":
+        movie = Movie.objects.get(pk=pk)  # We get the movie by id first
+        movie.delete()  # Then we delete it
+        return Response()
