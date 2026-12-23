@@ -1,3 +1,5 @@
+# > # Serializers: convert Movie objects to JSON-ready data and back,
+# > validate incoming data, and create/update movies
 from rest_framework import serializers
 from watchlist_app.models import Movie
 

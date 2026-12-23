@@ -1,7 +1,7 @@
 # > IF THE APP ONLY DOES BACKEND WORK, WE ONLY NEED URLS AND VIEWS FILES IN THE API FOLDER
 from django.urls import path, include
 from watchlist_app.api.views import movie_list, movie_details
-
+# > # URLs: map each API endpoint (movie/list/ and movie/<pk>) to the view that handles it
 
 # In API-speak, each URL here is an *endpoint*: an address a client can send
 # requests to. Add the 'movie/' prefix from watchmate/urls.py and you get:

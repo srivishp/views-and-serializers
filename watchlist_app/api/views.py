@@ -1,12 +1,17 @@
 # > IF THE APP ONLY DOES BACKEND WORK, WE ONLY NEED URLS AND VIEWS FILES IN THE API FOLDER
+from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from watchlist_app.models import Movie
 from watchlist_app.api.serializers import MovieSerializer
 
+# > # Views: handle each request (GET, POST, PUT, DELETE),
+# > use the serializer when data is involved, and return a Response
 
 # This is a decorator that takes a list of HTTP methods that the view should respond to.
 # The methods present in the decorator will show/hide those respective UI elements on the browser
+
+
 @api_view(['GET', 'POST'])
 def movie_list(request):
 
@@ -31,9 +36,14 @@ def movie_list(request):
 @api_view(['GET', 'PUT', 'DELETE'])
 def movie_details(request, pk):
     if request.method == "GET":
-        movie = Movie.objects.get(pk=pk)
+        try:
+            movie = Movie.objects.get(pk=pk)
+        # The DoesNotExist class is automatically built in by Django
+        except Movie.DoesNotExist:
+            # Sending a JSON response
+            return Response({"Error": "Movie not found!"}, status=status.HTTP_404_NOT_FOUND)
         serializer = MovieSerializer(movie)
-        return Response(serializer.data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     # PUT updates all fields, PATCH can update just one or two
     if request.method == "PUT":
@@ -46,10 +56,10 @@ def movie_details(request, pk):
             serializer.save()
             return Response(serializer.data)
         else:
-            return Response(serializer.errors)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     # Deletion is permanent, so we must be careful
     if request.method == "DELETE":
         movie = Movie.objects.get(pk=pk)  # We get the movie by id first
         movie.delete()  # Then we delete it
-        return Response()
+        return Response(status=status.HTTP_204_NO_CONTENT)
