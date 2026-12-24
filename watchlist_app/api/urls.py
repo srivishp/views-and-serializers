@@ -1,6 +1,8 @@
 # > IF THE APP ONLY DOES BACKEND WORK, WE ONLY NEED URLS AND VIEWS FILES IN THE API FOLDER
 from django.urls import path, include
-from watchlist_app.api.views import movie_list, movie_details
+# ? We need to import the class based views to use  them, just like we did for function based views
+# from watchlist_app.api.views import movie_list, movie_details
+from watchlist_app.api.views import MovieListAV, MovieDetailAV
 # > # URLs: map each API endpoint (movie/list/ and movie/<pk>) to the view that handles it
 
 # In API-speak, each URL here is an *endpoint*: an address a client can send
@@ -18,6 +20,7 @@ from watchlist_app.api.views import movie_list, movie_details
 # pattern DRF routers use ('<basename>-list', '<basename>-detail'), so they'll
 # fit right in when you get there.
 urlpatterns = [
-    path('list/', movie_list, name='movie-list'),
-    path('<int:pk>', movie_details, name='movie-detail'),
+    # > We need to write .as_view() for class based view
+    path('list/', MovieListAV.as_view(), name='movie-list'),
+    path('<int:pk>', MovieDetailAV.as_view(), name='movie-detail'),
 ]
