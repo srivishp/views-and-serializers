@@ -3,14 +3,27 @@
 from rest_framework import serializers
 from watchlist_app.models import Movie
 
-# Starting with serializers
+# Starting with serializers. A serializer will map all the values of the API.
 
-# This serializer will map all the values
+
+"""
+If you prefer to keep your validation logic inside the serializer class,
+rename your method to validate_name and remove the validators=[...] argument from the field.
+DRF will automatically detect and run it
+"""
+
+
+# Creating a function for validation on an individual field (with validator)
+def name_length(value):
+    if len(value) > 50:
+        raise serializers.ValidationError("Error: Name is too long!")
 
 
 class MovieSerializer(serializers.Serializer):
+
     id = serializers.IntegerField(read_only=True)
-    name = serializers.CharField()
+    # * Individual fields on a serializer can include validators
+    name = serializers.CharField(validators=[name_length])
     description = serializers.CharField()
     active = serializers.BooleanField()
 
@@ -30,3 +43,18 @@ class MovieSerializer(serializers.Serializer):
         instance.active = validated_data.get("active", instance.active)
         instance.save()
         return instance
+
+    # > Field level validation
+    def validate_name(self, value):
+        if len(value) < 1:
+            raise serializers.ValidationError("Error: Name is required!")
+        else:
+            return value
+
+    # > Object level validation
+    def validate(self, data):
+        if data['name'] == data['description']:
+            raise serializers.ValidationError(
+                "Title and Description cannot be the same!")
+        else:
+            return data
