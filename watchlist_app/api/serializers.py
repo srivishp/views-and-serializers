@@ -16,27 +16,25 @@ making it better suited for non-model inputs or heavily customized payloads.
 
 
 class MovieSerializer(serializers.ModelSerializer):
+
+    # # Here we are going to add another field in the data without adding it to the model
+    # SerializerMethodField is a read-only field in Django REST Framework (DRF)
+    # that computes its serialized value by calling a method on the serializer
+    # It's handy when you want computed, formatted, or context-dependent data in an API response
+    # without adding a new column to your database.
+    len_name = serializers.SerializerMethodField()
+
     class Meta:
         model = Movie
         # Defining all fields (id (created automatically), name,description,active)
         fields = "__all__"
+        # fields = ["id", "name", "description"]
+        # Or you can do exclude=["active"]
 
-    # But for validation we need to define those fields individually like for serializer
-
-    # > Field level validation
-    def validate_name(self, value):
-        if len(value) < 1:
-            raise serializers.ValidationError("Error: Name is required!")
-        else:
-            return value
-
-    # > Object level validation
-    def validate(self, data):
-        if data['name'] == data['description']:
-            raise serializers.ValidationError(
-                "Title and Description cannot be the same!")
-        else:
-            return data
+    # object has access to all the data
+    def get_len_name(self, object):
+        length = len(object.name)
+        return length
 
 
 """
