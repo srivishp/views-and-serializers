@@ -3,8 +3,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
-from watchlist_app.models import Movie
-from watchlist_app.api.serializers import MovieSerializer
+from watchlist_app.models import WatchList, StreamPlatform
+from watchlist_app.api.serializers import WatchListSerializer, StreamPlatformSerializer
 
 # > # Views: handle each request (GET, POST, PUT, DELETE),
 # > use the serializer when data is involved, and return a Response
@@ -14,15 +14,14 @@ from watchlist_app.api.serializers import MovieSerializer
 # We don't need to use decorators with class based views
 
 
-class MovieListAV(APIView):
-    # Instead of doing if condition like in function based view, we can directly define methods
+class StreamPlatformAV(APIView):
     def get(self, request):
-        movies = Movie.objects.all()
-        serializer = MovieSerializer(movies, many=True)
+        platform = StreamPlatform.objects.all()
+        serializer = StreamPlatformSerializer(platform, many=True)
         return Response(serializer.data)
 
     def post(self, request):
-        serializer = MovieSerializer(data=request.data)
+        serializer = StreamPlatformSerializer(data=request.data)
         if serializer.is_valid():
             # The line below runs the create() function in serializers.py
             serializer.save()
@@ -31,20 +30,37 @@ class MovieListAV(APIView):
             return Response(serializer.errors)
 
 
-class MovieDetailAV(APIView):
+class WatchListAV(APIView):
+    # Instead of doing if condition like in function based view, we can directly define methods
+    def get(self, request):
+        items = WatchList.objects.all()
+        serializer = WatchListSerializer(items, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = WatchListSerializer(data=request.data)
+        if serializer.is_valid():
+            # The line below runs the create() function in serializers.py
+            serializer.save()
+            return Response(serializer.data)
+        else:
+            return Response(serializer.errors)
+
+
+class WatchListDetailAV(APIView):
     def get(self, request, pk):
         try:
-            movie = Movie.objects.get(pk=pk)
+            item = WatchList.objects.get(pk=pk)
         # The DoesNotExist class is automatically built in by Django
-        except Movie.DoesNotExist:
-            return Response({"Error": "Movie not found!"}, status=status.HTTP_404_NOT_FOUND)
-        serializer = MovieSerializer(movie)
+        except WatchList.DoesNotExist:
+            return Response({"Error": "Item not found!"}, status=status.HTTP_404_NOT_FOUND)
+        serializer = WatchListSerializer(item)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def put(self, request, pk):
-        movie = Movie.objects.get(pk=pk)
+        item = WatchList.objects.get(pk=pk)
         # Passing the existing movie as well as the new data makes save() call update() instead of create()
-        serializer = MovieSerializer(movie, data=request.data)
+        serializer = WatchListSerializer(item, data=request.data)
         if serializer.is_valid():
             # The line below runs the update() function in serializers.py
             serializer.save()
@@ -53,8 +69,8 @@ class MovieDetailAV(APIView):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self, request, pk):
-        movie = Movie.objects.get(pk=pk)  # We get the movie by id first
-        movie.delete()  # Then we delete it
+        item = WatchList.objects.get(pk=pk)  # We get the movie by id first
+        item.delete()  # Then we delete it
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

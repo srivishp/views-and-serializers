@@ -1,7 +1,7 @@
 # > # Serializers: convert Movie objects to JSON-ready data and back,
 # > validate incoming data, and create/update movies
 from rest_framework import serializers
-from watchlist_app.models import Movie
+from watchlist_app.models import WatchList, StreamPlatform
 
 # Starting with serializers. A serializer will map all the values of the API.
 
@@ -15,7 +15,13 @@ making it better suited for non-model inputs or heavily customized payloads.
 # > MODEL SERIALIZER
 
 
-class MovieSerializer(serializers.ModelSerializer):
+class StreamPlatformSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = StreamPlatform
+        fields = "__all__"
+
+
+class WatchListSerializer(serializers.ModelSerializer):
 
     # # Here we are going to add another field in the data without adding it to the model
     # SerializerMethodField is a read-only field in Django REST Framework (DRF)
@@ -25,7 +31,7 @@ class MovieSerializer(serializers.ModelSerializer):
     len_name = serializers.SerializerMethodField()
 
     class Meta:
-        model = Movie
+        model = WatchList
         # Defining all fields (id (created automatically), name,description,active)
         fields = "__all__"
         # fields = ["id", "name", "description"]
@@ -33,7 +39,7 @@ class MovieSerializer(serializers.ModelSerializer):
 
     # object has access to all the data
     def get_len_name(self, object):
-        length = len(object.name)
+        length = len(object.title)
         return length
 
 
